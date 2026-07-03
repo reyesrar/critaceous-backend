@@ -3,6 +3,7 @@ import { AuthRequest } from '../middlewares/auth.middleware';
 import Comment from '../models/Comment';
 import Movie from '../models/Movie';
 import { fetchMovieFromTMDB } from '../utils/tmdb';
+import User from '../models/User';
 
 const recalculateRatings = async (movieId: string): Promise<void> => {
   const comments = await Comment.find({ movie: movieId });
@@ -19,9 +20,12 @@ const recalculateRatings = async (movieId: string): Promise<void> => {
 
 export const createComment = async (req: AuthRequest, res: Response): Promise<void> => {
   const { tmdbId, content, rating } = req.body;
-  const isCritic = req.user?.role === 'critic';
 
-  // Persist movie only when first comment is made on it
+  // Read current role from DB, not from JWT
+  const user = await User.findById(req.user?.userId);
+  if (!user) { res.status(404).json({ message: 'User not found' }); return; }
+  const isCritic = user.role === 'critic';
+
   let movie = await Movie.findOne({ tmdbId });
   if (!movie) {
     const data = await fetchMovieFromTMDB(tmdbId);
@@ -45,7 +49,7 @@ export const createComment = async (req: AuthRequest, res: Response): Promise<vo
     user: req.user?.userId,
     movie: movie._id,
     content,
-    rating,
+    rating: Number(rating),
     isCritic,
   });
 
