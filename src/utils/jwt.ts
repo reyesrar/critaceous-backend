@@ -1,10 +1,8 @@
 import jwt from 'jsonwebtoken';
 
-const SECRET = process.env.JWT_SECRET as string;
-
-// Generate access token for authenticated user
+// Read secret at call time to ensure dotenv is already loaded
 export const generateToken = (userId: string, role: string): string =>
-  jwt.sign({ userId, role }, SECRET, { expiresIn: '7d' });
+  jwt.sign({ userId, role }, process.env.JWT_SECRET as string, { expiresIn: '7d' });
 
 export const verifyToken = (token: string) =>
-  jwt.verify(token, SECRET);
+  jwt.verify(token, process.env.JWT_SECRET as string);

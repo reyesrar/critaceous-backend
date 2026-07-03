@@ -1,0 +1,6 @@
+workspace:
+  id: 6c224c4d-e174-402d-b831-63bb36202386
+cloudResources:
+  environments:
+    ../postman/environments/critaceous.environment.yaml: 55135546-ecb84e01-4db3-42f7-91ae-fb11bf6918d0
+    ../postman/environments/New Environment.environment.yaml: 55135546-e71145d2-b5a1-4c70-bbbe-d514f5f4ec79

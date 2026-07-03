@@ -1,0 +1,18 @@
+owner: "55135546"
+team: "16086129"
+lastUpdatedBy: "55135546"
+lastRevision: 1783020660000
+name: critaceous
+color: 120
+values:
+  - key: url
+    value: localhost:3000
+    enabled: true
+  - key: register
+    value: api/auth/register
+    enabled: true
+  - key: login
+    value: api/auth/login
+    enabled: true
+createdAt: 2026-07-02T19:30:59.000Z
+updatedAt: 2026-07-02T19:31:00.000Z
