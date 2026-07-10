@@ -13,7 +13,21 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-app.use(cors());
+app.use(cors({
+  origin: (origin, callback) => {
+    // Allow requests with no origin (Postman, native apps)
+    if (!origin) return callback(null, true);
+    const allowed = [
+      'http://localhost:8100',
+      'http://localhost',
+      'capacitor://localhost',
+    ];
+    allowed.includes(origin) ? callback(null, true) : callback(new Error('CORS blocked'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true,
+}));
 app.use(express.json());
 
 // Routes
