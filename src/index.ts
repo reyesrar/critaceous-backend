@@ -15,11 +15,11 @@ const PORT = process.env.PORT || 3000;
 
 app.use(cors({
   origin: (origin, callback) => {
-    // Allow requests with no origin (Postman, native apps)
     if (!origin) return callback(null, true);
     const allowed = [
       'http://localhost:8100',
       'http://localhost',
+      'https://localhost',
       'capacitor://localhost',
     ];
     allowed.includes(origin) ? callback(null, true) : callback(new Error('CORS blocked'));
