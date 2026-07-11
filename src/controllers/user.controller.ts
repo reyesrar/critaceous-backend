@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { AuthRequest } from '../middlewares/auth.middleware';
 import User from '../models/User';
 import cloudinary from '../config/cloudinary';
+import Comment from '../models/Comment';
 
 export const getMe = async (req: AuthRequest, res: Response): Promise<void> => {
   const user = await User.findById(req.user?.userId).select('-password');
@@ -43,4 +44,11 @@ export const getAllUsers = async (_req: AuthRequest, res: Response): Promise<voi
 export const deleteUser = async (req: AuthRequest, res: Response): Promise<void> => {
   await User.findByIdAndDelete(req.params.id);
   res.json({ message: 'User deleted' });
+};
+
+export const deleteMe = async (req: AuthRequest, res: Response): Promise<void> => {
+  // Delete all user comments before deleting account
+  await Comment.deleteMany({ user: req.user?.userId });
+  await User.findByIdAndDelete(req.user?.userId);
+  res.json({ message: 'Account deleted' });
 };
