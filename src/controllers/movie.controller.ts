@@ -36,12 +36,18 @@ export const getMovie = async (req: Request, res: Response): Promise<void> => {
 };
 
 export const getAllMovies = async (req: Request, res: Response): Promise<void> => {
-  const { genre, sortBy = 'popularity', minUserRating, minCriticRating } = req.query;
+  const { genre, sortBy = 'popularity_desc', minUserRating, minCriticRating } = req.query;
   const filter: Record<string, unknown> = {};
   if (genre) filter['genres'] = genre;
   if (minUserRating) filter['userRating'] = { $gte: Number(minUserRating) };
   if (minCriticRating) filter['criticRating'] = { $gte: Number(minCriticRating) };
-  const sort: Record<string, SortOrder> = { [sortBy as string]: -1 };
+
+  // Parse field and direction from sortBy (e.g. "popularity_desc")
+  const parts = (sortBy as string).split('_');
+  const field = parts[0];
+  const direction: SortOrder = parts[1] === 'asc' ? 1 : -1;
+  const sort: Record<string, SortOrder> = { [field]: direction };
+
   const movies = await Movie.find(filter).sort(sort);
   res.json(movies);
 };

@@ -1,4 +1,4 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import { AuthRequest } from '../middlewares/auth.middleware';
 import User from '../models/User';
 import cloudinary from '../config/cloudinary';
@@ -51,4 +51,11 @@ export const deleteMe = async (req: AuthRequest, res: Response): Promise<void> =
   await Comment.deleteMany({ user: req.user?.userId });
   await User.findByIdAndDelete(req.user?.userId);
   res.json({ message: 'Account deleted' });
+};
+
+export const getPublicProfile = async (req: Request, res: Response): Promise<void> => {
+  // Only expose public fields
+  const user = await User.findById(req.params.id).select('name role profilePicture');
+  if (!user) { res.status(404).json({ message: 'User not found' }); return; }
+  res.json(user);
 };
